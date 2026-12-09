@@ -14,7 +14,8 @@ export type GenQ = {
   tags: string[];
 };
 export type Gen = () => GenQ;
-export type Topic = { slug: string; category: string; gens: Record<Level, Gen[]> };
+/** `company`, when set, links every question of the topic to that recruiter in the question bank. */
+export type Topic = { slug: string; category: string; gens: Record<Level, Gen[]>; company?: string };
 
 function mulberry(seed: number) {
   let a = seed >>> 0;

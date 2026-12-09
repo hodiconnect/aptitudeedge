@@ -61,6 +61,15 @@ import a4 from "./caselet-analysis";
 import a5 from "./data-comparison";
 import a6 from "./logical-data-analysis";
 import a7 from "./multi-source-data-interpretation";
+import { COMPANY_NOTES, FINAL_NOTES } from "./companies";
+import b0 from "./advanced-mathematical-reasoning";
+import b1 from "./advanced-probability";
+import b2 from "./advanced-permutations-and-combinations";
+import b3 from "./advanced-time-and-work";
+import b4 from "./advanced-logical-puzzles";
+import b5 from "./complex-data-interpretation";
+import b6 from "./critical-reasoning";
+import b7 from "./advanced-analytical-problems";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -125,4 +134,14 @@ export const CONTENT: Record<string, ChapterContent> = {
   "data-comparison": a5,
   "logical-data-analysis": a6,
   "multi-source-data-interpretation": a7,
+  "advanced-mathematical-reasoning": b0,
+  "advanced-probability": b1,
+  "advanced-permutations-and-combinations": b2,
+  "advanced-time-and-work": b3,
+  "advanced-logical-puzzles": b4,
+  "complex-data-interpretation": b5,
+  "critical-reasoning": b6,
+  "advanced-analytical-problems": b7,
+  ...Object.fromEntries(Object.entries(COMPANY_NOTES).map(([k, v]) => [k, v.content])),
+  "final-placement-readiness-assessment": FINAL_NOTES.content,
 };

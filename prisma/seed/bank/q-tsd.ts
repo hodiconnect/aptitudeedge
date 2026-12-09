@@ -14,7 +14,7 @@ export const tsd: Topic = {
         return mcq("tsd.ms2kmh", c, [(s * 5) / 18, c - 18, c + 18], unit("km/h"), `A sprinter runs at ${s} m/s. Express this speed in km/h.`, `Multiply by 18/5: ${s} × 18/5 = ${fmt(c)} km/h.`, ["Unit conversion"]); },
       () => { const s = pick([30, 40, 45, 50, 60, 72, 80]), t = int(2, 6), c = s * t;
         return mcq("tsd.dist", c, [s + t, c + s, c - s], unit("km"), `A car moves at ${s} km/h for ${t} hours. What distance does it cover?`, `Distance = Speed × Time = ${s} × ${t} = ${c} km.`, ["Basic DST"]); },
-      () => { const s = pick([12, 15, 20, 24, 30, 36, 40, 45, 48, 60]), m = pick([20, 30, 40, 45, 50, 90]), d = (s * m) / 60;
+      () => { const m = pick([20, 30, 40, 45, 50, 90]), s = pick([12, 15, 20, 24, 30, 36, 40, 45, 48, 60].filter((v) => Number.isInteger((v * m) / 6))), d = (s * m) / 60; // d always has at most one decimal, so the text is exact
         return mcq("tsd.speed_min", s, [s * 1.5, s / 2, (d * 60) / (m + 10), s + 6], unit("km/h"), `A cyclist covers ${fmt(d)} km in ${m} minutes. Find the speed in km/h.`, `Time = ${m}/60 h. Speed = ${fmt(d)} ÷ (${m}/60) = ${s} km/h.`, ["Basic DST"]); },
       () => { const s = pick([40, 50, 60, 75, 80]), t = pick([1.5, 2.5, 3, 3.5, 4]), d = s * t;
         return mcq("tsd.time", t, [t + 0.5, t - 0.5, d / (s + 10)], unit("hours"), `How long will a bus moving at ${s} km/h take to cover ${fmt(d)} km?`, `Time = Distance ÷ Speed = ${fmt(d)} ÷ ${s} = ${fmt(t)} hours.`, ["Basic DST"]); },

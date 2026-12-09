@@ -102,6 +102,7 @@ async function main() {
     const { bank, rejected } = verifiedBank(topic);
     rejectedTotal += rejected.length;
     let n = 0;
+    const company = topic.company ? await db.company.findUnique({ where: { name: topic.company } }) : null;
     for (const level of ["EASY", "INTERMEDIATE", "HARD"] as const) {
       for (const q of bank[level]) {
         await db.question.create({
@@ -109,6 +110,7 @@ async function main() {
             chapterId: ch.id, text: q.text, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation,
             shortcut: q.shortcut, tags: q.tags, difficulty: level, category: topic.category,
             status: "APPROVED", createdById: adminId, reviewedById: adminId, reviewedAt: new Date(),
+            ...(company ? { companies: { create: { companyId: company.id } } } : {}),
           },
         });
         n++;
