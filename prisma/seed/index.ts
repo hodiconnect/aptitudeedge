@@ -11,22 +11,19 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { emptyContent, type ChapterContent } from "../../src/lib/content-types";
 import { PHASES, PROGRAMME_NAME, COMPANIES, slugify } from "./structure";
-import { generateBank, GENERATED } from "./questions";
-import tsd from "./content/time-speed-distance";
-import percentages from "./content/percentages";
-import profitLoss from "./content/profit-and-loss";
-import simpleInterest from "./content/simple-interest";
-
-const AUTHORED: Record<string, ChapterContent> = {
-  "time-speed-and-distance": tsd,
-  percentages,
-  "profit-and-loss": profitLoss,
-  "simple-interest": simpleInterest,
-};
+import { CONTENT as AUTHORED } from "./content/index";
+import { TOPICS } from "./bank/index";
+import { verifiedBank } from "./bank/verify";
+import { contentErrors } from "./checks/run";
+import { REVIEW_QUESTIONS } from "./review/index";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 async function main() {
+  // Refuse to seed if any worked answer in the notes disagrees with its independent check.
+  const errs = contentErrors();
+  if (errs.length) throw new Error("Content answer check failed:\n" + errs.join("\n"));
+
   await db.appSettings.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
   const defaults = [
     { level: "EASY" as const, passMark: 60, questionCount: 10, durationMinutes: 15 },
@@ -97,35 +94,45 @@ async function main() {
     }
   }
 
-  // Starter question bank
-  for (const slug of Object.keys(GENERATED)) {
-    const ch = await db.chapter.findUnique({ where: { slug } });
+  // Machine-verified question bank: every question is solved again by an independent solver.
+  let rejectedTotal = 0;
+  for (const topic of TOPICS) {
+    const ch = await db.chapter.findUnique({ where: { slug: topic.slug } });
     if (!ch || (await db.question.count({ where: { chapterId: ch.id } })) > 0) continue;
-    const bank = generateBank(slug);
+    const { bank, rejected } = verifiedBank(topic);
+    rejectedTotal += rejected.length;
     let n = 0;
     for (const level of ["EASY", "INTERMEDIATE", "HARD"] as const) {
       for (const q of bank[level]) {
         await db.question.create({
           data: {
-            chapterId: ch.id,
-            text: q.text,
-            options: q.options,
-            correctIndex: q.correctIndex,
-            explanation: q.explanation,
-            shortcut: q.shortcut,
-            tags: q.tags,
-            difficulty: level,
-            category: "Quantitative Aptitude",
-            status: "APPROVED",
-            createdById: adminId,
-            reviewedById: adminId,
-            reviewedAt: new Date(),
+            chapterId: ch.id, text: q.text, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation,
+            shortcut: q.shortcut, tags: q.tags, difficulty: level, category: topic.category,
+            status: "APPROVED", createdById: adminId, reviewedById: adminId, reviewedAt: new Date(),
           },
         });
         n++;
       }
     }
-    console.log(`Questions added: ${ch.title} (${n})`);
+    console.log(`Verified questions added: ${ch.title} (${n})`);
+  }
+  if (rejectedTotal) console.log(`${rejectedTotal} generated question(s) failed the independent check and were discarded.`);
+
+  // Hand-written questions that no program can check (verbal etc.): seeded as "Awaiting review",
+  // so a faculty member must approve each one before students see it.
+  for (const [slug, list] of Object.entries(REVIEW_QUESTIONS)) {
+    const ch = await db.chapter.findUnique({ where: { slug } });
+    if (!ch || (await db.question.count({ where: { chapterId: ch.id } })) > 0) continue;
+    for (const q of list) {
+      await db.question.create({
+        data: {
+          chapterId: ch.id, text: q.text, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation,
+          shortcut: q.shortcut, tags: q.tags, difficulty: q.level, category: q.category, shuffleOptions: q.shuffle ?? true,
+          status: "PENDING_REVIEW", createdById: adminId,
+        },
+      });
+    }
+    console.log(`Questions awaiting faculty review: ${ch.title} (${list.length})`);
   }
 }
 

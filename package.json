@@ -10,7 +10,8 @@
     "db:seed": "tsx prisma/seed/index.ts",
     "db:demo": "tsx prisma/seed/demo.ts",
     "db:migrate": "prisma migrate deploy",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "bank:verify": "tsx prisma/seed/bank/verify.ts && tsx prisma/seed/checks/run.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
