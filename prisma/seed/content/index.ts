@@ -27,6 +27,12 @@ import coding from "./coding-and-decoding";
 import clocks from "./clocks";
 import calendars from "./calendars";
 import directions from "./direction-sense";
+import blood from "./blood-relations";
+import ranking from "./ranking-and-ordering";
+import venn from "./venn-diagrams";
+import syllogisms from "./syllogisms";
+import analogies from "./analogies";
+import classification from "./classification";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -57,4 +63,10 @@ export const CONTENT: Record<string, ChapterContent> = {
   clocks,
   calendars,
   "direction-sense": directions,
+  "blood-relations": blood,
+  "ranking-and-ordering": ranking,
+  "venn-diagrams": venn,
+  syllogisms,
+  analogies,
+  classification,
 };
