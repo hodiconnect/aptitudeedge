@@ -13,6 +13,10 @@ import pipes from "./pipes-and-cisterns";
 import trains from "./trains";
 import boats from "./boats-and-streams";
 import mixtures from "./mixtures-and-alligations";
+import numberSystems from "./number-systems";
+import hcfLcm from "./hcf-and-lcm";
+import pnc from "./permutations-and-combinations";
+import probability from "./probability";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -29,4 +33,8 @@ export const CONTENT: Record<string, ChapterContent> = {
   trains,
   "boats-and-streams": boats,
   "mixtures-and-alligations": mixtures,
+  "number-systems": numberSystems,
+  "hcf-and-lcm": hcfLcm,
+  "permutations-and-combinations": pnc,
+  probability,
 };
