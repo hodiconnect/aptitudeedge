@@ -4,5 +4,6 @@ import { CHECKS as batch2 } from "./batch2";
 import { CHECKS as batch3 } from "./batch3";
 import { CHECKS as batch4 } from "./batch4";
 import { CHECKS as batch5 } from "./batch5";
+import { CHECKS as batch6 } from "./batch6";
 
-export const CHECKS: Record<string, ContentChecks> = { ...batch1, ...batch2, ...batch3, ...batch4, ...batch5 };
+export const CHECKS: Record<string, ContentChecks> = { ...batch1, ...batch2, ...batch3, ...batch4, ...batch5, ...batch6 };

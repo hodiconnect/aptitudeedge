@@ -11,10 +11,12 @@ import { pipes, trains, boats, mixtures } from "./q-pipes-trains-boats-mix";
 import { ptbmSolvers } from "./solvers/pipes-trains-boats-mix";
 import { numberSystems, hcfLcm, pnc, probability } from "./q-num-hcf-pnc-prob";
 import { numHcfPncProbSolvers } from "./solvers/num-hcf-pnc-prob";
+import { simplification, mensuration, geometry, di } from "./q-simp-men-geo-di";
+import { simpMenGeoDiSolvers } from "./solvers/simp-men-geo-di";
 import { tsdSolvers } from "./solvers/tsd";
 import { percentSolvers } from "./solvers/percent";
 import { plSolvers } from "./solvers/pl";
 import { siSolvers } from "./solvers/si";
 
-export const TOPICS: Topic[] = [tsd, percentages, profitLoss, simpleInterest, compoundInterest, ratio, partnership, averages, ages, timeWork, pipes, trains, boats, mixtures, numberSystems, hcfLcm, pnc, probability];
-export const SOLVERS: Record<string, (text: string) => string> = { ...tsdSolvers, ...percentSolvers, ...plSolvers, ...siSolvers, ...ciRatioPartSolvers, ...avgAgeWorkSolvers, ...ptbmSolvers, ...numHcfPncProbSolvers };
+export const TOPICS: Topic[] = [tsd, percentages, profitLoss, simpleInterest, compoundInterest, ratio, partnership, averages, ages, timeWork, pipes, trains, boats, mixtures, numberSystems, hcfLcm, pnc, probability, simplification, mensuration, geometry, di];
+export const SOLVERS: Record<string, (text: string) => string> = { ...tsdSolvers, ...percentSolvers, ...plSolvers, ...siSolvers, ...ciRatioPartSolvers, ...avgAgeWorkSolvers, ...ptbmSolvers, ...numHcfPncProbSolvers, ...simpMenGeoDiSolvers };

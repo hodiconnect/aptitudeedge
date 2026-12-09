@@ -17,6 +17,10 @@ import numberSystems from "./number-systems";
 import hcfLcm from "./hcf-and-lcm";
 import pnc from "./permutations-and-combinations";
 import probability from "./probability";
+import simplification from "./simplification-and-approximation";
+import mensuration from "./mensuration";
+import geometry from "./geometry";
+import di from "./data-interpretation";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -37,4 +41,8 @@ export const CONTENT: Record<string, ChapterContent> = {
   "hcf-and-lcm": hcfLcm,
   "permutations-and-combinations": pnc,
   probability,
+  "simplification-and-approximation": simplification,
+  mensuration,
+  geometry,
+  "data-interpretation": di,
 };
