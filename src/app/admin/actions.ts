@@ -1,11 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import ExcelJS from "exceljs";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword, logActivity } from "@/lib/auth";
 import { requireAdmin, requireSuper, tempPassword } from "@/lib/guards";
+import { parseUpload } from "@/lib/upload";
 import type { Role } from "@/generated/prisma/enums";
 
 export type ActionState = { error?: string; ok?: string; credentials?: { name: string; email: string; password: string }[]; skipped?: string[] } | undefined;
@@ -54,44 +54,6 @@ export async function createStudentAction(_: ActionState, fd: FormData): Promise
 }
 
 type ImportRow = { name: string; email: string; registerNo?: string; department?: string; semester?: number; phone?: string; batch?: string };
-
-async function parseUpload(file: File): Promise<Record<string, string>[]> {
-  const buf = Buffer.from(await file.arrayBuffer());
-  const rows: string[][] = [];
-  if (file.name.toLowerCase().endsWith(".xlsx")) {
-    const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(buf as unknown as ArrayBuffer);
-    const ws = wb.worksheets[0];
-    ws?.eachRow((row) => {
-      const vals = (row.values as unknown[]).slice(1).map((v) => {
-        if (v && typeof v === "object" && "text" in (v as object)) return String((v as { text: string }).text);
-        return v == null ? "" : String(v);
-      });
-      rows.push(vals);
-    });
-  } else {
-    for (const line of buf.toString("utf8").replace(/^﻿/, "").split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      const cells: string[] = [];
-      let cur = "", q = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (q) {
-          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-          else if (ch === '"') q = false;
-          else cur += ch;
-        } else if (ch === '"') q = true;
-        else if (ch === ",") { cells.push(cur); cur = ""; }
-        else cur += ch;
-      }
-      cells.push(cur);
-      rows.push(cells);
-    }
-  }
-  if (rows.length < 2) return [];
-  const head = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ""));
-  return rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()])));
-}
 
 export async function importStudentsAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const admin = await requireAdmin();
