@@ -96,6 +96,17 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
               })}
             </div>
           </div>
+          {levels.some((l) => l.pool > 0) && (
+            <div className="card">
+              <h2 className="h2">Practice mode</h2>
+              <p className="mt-1 text-xs text-slate-500">One question at a time, with the solution after each answer. Untimed, and it does not count towards qualification.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {levels.filter((l) => l.pool > 0).map((l) => (
+                  <Link key={l.level} href={`/student/practice/${ch.slug}?level=${l.level}`} className="btn-secondary">{LEVEL_LABEL[l.level]}</Link>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="card">
             <h2 className="h2">Chapter completion</h2>
             {progress?.completedAt ? (
