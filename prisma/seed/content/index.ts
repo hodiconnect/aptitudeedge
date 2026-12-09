@@ -9,6 +9,10 @@ import partnership from "./partnership";
 import averages from "./averages";
 import ages from "./problems-on-ages";
 import timeWork from "./time-and-work";
+import pipes from "./pipes-and-cisterns";
+import trains from "./trains";
+import boats from "./boats-and-streams";
+import mixtures from "./mixtures-and-alligations";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -21,4 +25,8 @@ export const CONTENT: Record<string, ChapterContent> = {
   averages,
   "problems-on-ages": ages,
   "time-and-work": timeWork,
+  "pipes-and-cisterns": pipes,
+  trains,
+  "boats-and-streams": boats,
+  "mixtures-and-alligations": mixtures,
 };
