@@ -16,6 +16,8 @@ const NAV: Record<string, Item[]> = {
   ],
   MENTOR: [
     { href: "/mentor", label: "Dashboard", exact: true },
+    { href: "/mentor/students", label: "My Students" },
+    { href: "/mentor/announcements", label: "Announcements" },
   ],
   ADMIN: [
     { href: "/admin", label: "Dashboard", exact: true },
@@ -23,6 +25,8 @@ const NAV: Record<string, Item[]> = {
     { href: "/admin/batches", label: "Batches & Groups" },
     { href: "/admin/programmes", label: "Training Programmes" },
     { href: "/admin/questions", label: "Question Bank" },
+    { href: "/admin/reports", label: "Reports" },
+    { href: "/admin/announcements", label: "Announcements" },
     { href: "/admin/users", label: "Staff & Admins" },
     { href: "/admin/settings", label: "Assessment Rules", superOnly: true },
     { href: "/admin/branding", label: "Branding", superOnly: true },

@@ -22,9 +22,18 @@ Next.js 16 (App Router, server actions) · Prisma 7 · PostgreSQL · Tailwind CS
   password reset), batches (mentors, programme + deadline, groups), staff accounts and roles,
   assessment rules, branding, activity log. Mentor dashboard (assigned batches, not started, repeated failures).
 
-## Next phases
-Programme/chapter editor and question bank management (add/import/approve), mentor remarks and announcements,
-reports with PDF/Excel export and filters, company-specific question bank, content for remaining chapters.
+## Phase 2 (done)
+- Question bank: search/filter, add/edit/delete, CSV/Excel import (lands as "Awaiting review"), bulk approve/reject,
+  company tags, shortcut and explanation fields.
+- Programme editor: add/rename/reorder/activate phases and chapters; a structured editor for all nine chapter sections.
+  Started chapters can be deactivated but not deleted, so student history is kept.
+- Mentor tools: dashboard with chapter-wise performance, batch comparison and ranking; student list with status filters
+  (not started, lagging, needs attention, completed); student detail with remarks; announcements to batches or groups.
+- Reports: 11 report types with date, batch, department, semester and company filters; Excel and PDF download.
+  Mentors can export only their own batches.
+
+## Still to do
+Company-specific question bank content (spec section 7 onward), study content and questions for the remaining chapters.
 
 ## Local setup
 ```bash

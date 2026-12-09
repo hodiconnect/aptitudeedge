@@ -2,9 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/guards";
-import { studentStats } from "@/lib/progress";
-import { LEVEL_LABEL } from "@/lib/content-types";
-import { PageHeader, Badge, Stat, Progress, fmtDateTime } from "@/components/ui";
+import { PageHeader, fmtDateTime } from "@/components/ui";
+import { StudentReport } from "@/components/StudentReport";
 import { ActionForm } from "@/components/ActionForm";
 import { updateStudentAction, resetPasswordAction } from "../../actions";
 
@@ -13,27 +12,16 @@ export default async function StudentDetail({ params }: PageProps<"/admin/studen
   const { id } = await params;
   const s = await db.user.findUnique({ where: { id } });
   if (!s || s.role !== "STUDENT") notFound();
-  const [stats, batches, groups, attempts, remarks] = await Promise.all([
-    studentStats(id),
+  const [batches, groups, remarks] = await Promise.all([
     db.batch.findMany({ where: { OR: [{ archived: false }, { id: s.batchId ?? "" }] }, orderBy: { name: "asc" } }),
     db.group.findMany({ where: { batchId: s.batchId ?? "" }, orderBy: { name: "asc" } }),
-    db.assessmentAttempt.findMany({ where: { studentId: id }, orderBy: { startedAt: "desc" }, include: { chapter: { select: { title: true } } } }),
     db.mentorRemark.findMany({ where: { studentId: id }, orderBy: { createdAt: "desc" }, include: { mentor: { select: { name: true } } } }),
   ]);
-  const chapters = stats.programmes.flatMap((p) => p.phases.flatMap((ph) => ph.chapters));
 
   return (
     <>
       <Link href="/admin/students" className="text-sm text-brand hover:underline">← Students</Link>
-      <PageHeader title={s.name} subtitle={`${s.email}${s.registerNo ? ` · ${s.registerNo}` : ""}`} actions={<Badge color={stats.readiness.color}>{stats.readiness.label}</Badge>} />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-        <Stat label="Chapters completed" value={`${stats.completed}/${stats.totalChapters}`} />
-        <Stat label="Qualified" value={stats.qualified} tone="good" />
-        <Stat label="Accuracy" value={stats.overallAccuracy == null ? "—" : `${stats.overallAccuracy}%`} />
-        <Stat label="Learning hours" value={stats.learningHours} />
-        <Stat label="Certificates" value={stats.certificates} />
-      </div>
-
+      <PageHeader title={s.name} subtitle={`${s.email}${s.registerNo ? ` · ${s.registerNo}` : ""}`} />
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="card">
           <h2 className="h2 mb-3">Profile and batch</h2>
@@ -65,39 +53,7 @@ export default async function StudentDetail({ params }: PageProps<"/admin/studen
         </div>
       </div>
 
-      <div className="card mt-6 overflow-x-auto">
-        <h2 className="h2 mb-3">Chapter progress</h2>
-        <table className="table">
-          <thead><tr><th>Chapter</th><th className="w-40">Progress</th><th>Easy</th><th>Intermediate</th><th>Hard</th><th>Status</th></tr></thead>
-          <tbody>
-            {chapters.filter((c) => c.progress).map((c) => (
-              <tr key={c.id}>
-                <td>{c.title}</td><td><Progress value={c.percent} /></td>
-                <td>{c.progress?.bestEasy != null ? `${Math.round(c.progress.bestEasy)}%` : "—"}</td>
-                <td>{c.progress?.bestIntermediate != null ? `${Math.round(c.progress.bestIntermediate)}%` : "—"}</td>
-                <td>{c.progress?.bestHard != null ? `${Math.round(c.progress.bestHard)}%` : "—"}</td>
-                <td>{c.progress?.completedAt ? <Badge color="green">Completed</Badge> : c.progress?.qualified ? <Badge color="blue">Qualified</Badge> : <Badge>In progress</Badge>}</td>
-              </tr>
-            ))}
-            {!chapters.some((c) => c.progress) && <tr><td colSpan={6} className="text-slate-500">Not started any chapter yet.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="card mt-6 overflow-x-auto">
-        <h2 className="h2 mb-3">All assessment attempts</h2>
-        <table className="table">
-          <thead><tr><th>Date</th><th>Chapter</th><th>Level</th><th>Score</th><th>Result</th></tr></thead>
-          <tbody>
-            {attempts.map((a) => (
-              <tr key={a.id}><td>{fmtDateTime(a.startedAt)}</td><td>{a.chapter.title}</td><td>{LEVEL_LABEL[a.level]}</td>
-                <td>{a.percentage != null ? `${a.percentage}% (${a.correct}/${a.total})` : "—"}</td>
-                <td>{a.status === "IN_PROGRESS" ? <Badge color="blue">In progress</Badge> : a.passed ? <Badge color="green">Pass</Badge> : <Badge color="red">Fail</Badge>}</td></tr>
-            ))}
-            {attempts.length === 0 && <tr><td colSpan={5} className="text-slate-500">No attempts.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <div className="mt-6"><StudentReport studentId={s.id} /></div>
     </>
   );
 }

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { logActivity } from "@/lib/auth";
 import { requireAdmin } from "@/lib/guards";
 import type { ActionState } from "../actions";
+import { SECTIONS } from "@/lib/content-types";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const slugify = (x: string) => x.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -140,6 +141,7 @@ export async function addChapterAction(_: ActionState, fd: FormData): Promise<Ac
 
 // ---------- Chapter content ----------
 
+const SECTION_LABEL: Record<string, string> = Object.fromEntries(SECTIONS.map((x) => [x.key, x.label]));
 const str = z.string().trim();
 const example = z.object({
   question: str.min(1), understanding: str, concept: str, method: str, steps: z.array(str.min(1)), answer: str.min(1), alternative: str.optional(),
@@ -165,7 +167,11 @@ export async function saveChapterAction(_: ActionState, fd: FormData): Promise<A
     content = contentSchema.parse(JSON.parse(s(fd, "content")));
   } catch (e) {
     const issue = e instanceof z.ZodError ? e.issues[0] : null;
-    return { error: issue ? `Some items are incomplete (${issue.path.join(" › ")}). Fill them in or remove them.` : "Could not read the content." };
+    if (!issue) return { error: "Could not read the content." };
+    const [sec, a, b, c] = issue.path.map(String);
+    const label = SECTION_LABEL[sec] ?? sec;
+    const where = sec === "examples" ? `${label}, ${a} level, example ${Number(b) + 1}${c ? `: "${c}"` : ""}` : `${label}${a !== undefined ? `, item ${Number(a) + 1}` : ""}${b ? `: "${b}"` : ""}`;
+    return { error: `${where} is empty. Fill it in or remove the item.` };
   }
   const ch = await db.chapter.findUniqueOrThrow({ where: { id }, include: { phase: true } });
   const phaseId = s(fd, "phaseId") || ch.phaseId;
