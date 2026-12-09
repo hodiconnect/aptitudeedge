@@ -1,0 +1,393 @@
+// AptitudeEdge – TKMIT Placement Readiness Academy
+// PostgreSQL schema (Prisma 7, driver adapter: @prisma/adapter-pg)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  PLACEMENT_ADMIN
+  MENTOR
+  STUDENT
+}
+
+enum Level {
+  EASY
+  INTERMEDIATE
+  HARD
+}
+
+enum QuestionStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+}
+
+enum CertificateType {
+  CHAPTER
+  PHASE
+  PROGRAMME
+}
+
+// ---------- Identity & access ----------
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  name               String
+  passwordHash       String
+  role               Role
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  phone              String?
+  // Student-specific profile
+  registerNo         String?   @unique
+  department         String?
+  semester           Int?
+  batchId            String?
+  groupId            String?
+  batch              Batch?    @relation("BatchStudents", fields: [batchId], references: [id], onDelete: SetNull)
+  group              Group?    @relation("GroupStudents", fields: [groupId], references: [id], onDelete: SetNull)
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
+  activity          ActivityLog[]
+  mentorOfBatches   BatchMentor[]
+  mentorOfGroups    Group[]              @relation("GroupMentor")
+  attempts          AssessmentAttempt[]
+  progress          ChapterProgress[]
+  certificates      Certificate[]
+  announcements     Announcement[]
+  remarksWritten    MentorRemark[]       @relation("RemarkMentor")
+  remarksReceived   MentorRemark[]       @relation("RemarkStudent")
+  questionsCreated  Question[]           @relation("QuestionCreator")
+  questionsReviewed Question[]           @relation("QuestionReviewer")
+
+  @@index([role])
+  @@index([batchId])
+}
+
+model Session {
+  id        String   @id // SHA-256 of the opaque cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  ip        String?
+  userAgent String?
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id // SHA-256 of the emailed token
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  details   Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+// ---------- Academic structure ----------
+
+model AcademicYear {
+  id        String  @id @default(cuid())
+  name      String  @unique // e.g. 2026-27
+  isCurrent Boolean @default(false)
+  batches   Batch[]
+}
+
+model Batch {
+  id             String           @id @default(cuid())
+  name           String
+  academicYearId String?
+  academicYear   AcademicYear?    @relation(fields: [academicYearId], references: [id])
+  department     String?
+  semester       Int?
+  maxStrength    Int              @default(60)
+  startDate      DateTime?
+  endDate        DateTime?
+  archived       Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  students       User[]           @relation("BatchStudents")
+  mentors        BatchMentor[]
+  groups         Group[]
+  programmes     BatchProgramme[]
+  announcements  Announcement[]
+}
+
+model BatchMentor {
+  batchId  String
+  mentorId String
+  batch    Batch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  mentor   User   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+
+  @@id([batchId, mentorId])
+}
+
+model Group {
+  id            String         @id @default(cuid())
+  batchId       String
+  batch         Batch          @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  name          String
+  maxSize       Int            @default(20)
+  mentorId      String?
+  mentor        User?          @relation("GroupMentor", fields: [mentorId], references: [id], onDelete: SetNull)
+  students      User[]         @relation("GroupStudents")
+  announcements Announcement[]
+}
+
+// ---------- Training content ----------
+
+model Programme {
+  id          String           @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  phases      Phase[]
+  batches     BatchProgramme[]
+}
+
+model BatchProgramme {
+  batchId     String
+  programmeId String
+  deadline    DateTime?
+  batch       Batch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  programme   Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+
+  @@id([batchId, programmeId])
+}
+
+model Phase {
+  id          String    @id @default(cuid())
+  programmeId String
+  programme   Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  order       Int
+  isActive    Boolean   @default(true)
+  chapters    Chapter[]
+
+  @@index([programmeId, order])
+}
+
+/// Chapter content is stored as structured JSON (see src/lib/content-types.ts):
+/// objectives, introduction, formulae, shortcuts, memory, examples (easy/intermediate/hard),
+/// mistakes, strategy, practice.
+model Chapter {
+  id               String              @id @default(cuid())
+  phaseId          String
+  phase            Phase               @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  slug             String              @unique
+  title            String
+  summary          String?
+  order            Int
+  isActive         Boolean             @default(true)
+  estimatedMinutes Int                 @default(60)
+  content          Json
+  updatedAt        DateTime            @updatedAt
+  questions        Question[]
+  attempts         AssessmentAttempt[]
+  progress         ChapterProgress[]
+
+  @@index([phaseId, order])
+}
+
+model Company {
+  id        String            @id @default(cuid())
+  name      String            @unique
+  slug      String            @unique
+  questions QuestionCompany[]
+}
+
+model Question {
+  id           String            @id @default(cuid())
+  chapterId    String?
+  chapter      Chapter?          @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  text         String
+  options      String[]
+  correctIndex Int
+  explanation  String
+  shortcut     String?
+  difficulty   Level
+  tags         String[]
+  category     String?
+  /// When false, option order is kept (e.g. "All of the above").
+  shuffleOptions Boolean         @default(true)
+  status       QuestionStatus    @default(PENDING_REVIEW)
+  createdById  String?
+  createdBy    User?             @relation("QuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedById String?
+  reviewedBy   User?             @relation("QuestionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  companies    QuestionCompany[]
+
+  @@index([chapterId, difficulty, status])
+}
+
+model QuestionCompany {
+  questionId String
+  companyId  String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, companyId])
+}
+
+// ---------- Assessment engine ----------
+
+model AssessmentConfig {
+  level           Level @id
+  passMark        Int   // percentage
+  questionCount   Int
+  durationMinutes Int
+  maxAttempts     Int   @default(0) // 0 = unlimited
+}
+
+/// Snapshot of each served question so results stay valid if the bank changes later.
+/// items: [{ questionId, text, options[], correctIndex, explanation, shortcut, tags[] }]
+/// answers: { [questionId]: selectedIndex | null }
+model AssessmentAttempt {
+  id            String        @id @default(cuid())
+  studentId     String
+  student       User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  chapterId     String
+  chapter       Chapter       @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  level         Level
+  status        AttemptStatus @default(IN_PROGRESS)
+  items         Json
+  answers       Json          @default("{}")
+  startedAt     DateTime      @default(now())
+  expiresAt     DateTime
+  submittedAt   DateTime?
+  total         Int
+  correct       Int?
+  incorrect     Int?
+  unanswered    Int?
+  percentage    Float?
+  passMark      Int
+  passed        Boolean?
+  timeTakenSec  Int?
+
+  @@index([studentId, chapterId, level])
+  @@index([chapterId])
+}
+
+model ChapterProgress {
+  studentId          String
+  chapterId          String
+  student            User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  chapter            Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  sectionsViewed     String[]
+  timeSpentSec       Int       @default(0)
+  bestEasy           Float?
+  bestIntermediate   Float?
+  bestHard           Float?
+  easyPassed         Boolean   @default(false)
+  intermediatePassed Boolean   @default(false)
+  hardPassed         Boolean   @default(false)
+  qualified          Boolean   @default(false)
+  qualifiedAt        DateTime?
+  completedAt        DateTime?
+  startedAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@id([studentId, chapterId])
+}
+
+model Certificate {
+  id        String          @id @default(cuid())
+  serial    String          @unique
+  studentId String
+  student   User            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type      CertificateType
+  refId     String
+  title     String
+  issuedAt  DateTime        @default(now())
+
+  @@unique([studentId, type, refId])
+}
+
+// ---------- Communication ----------
+
+model Announcement {
+  id        String   @id @default(cuid())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  batchId   String?
+  batch     Batch?   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  groupId   String?
+  group     Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model MentorRemark {
+  id        String   @id @default(cuid())
+  mentorId  String
+  mentor    User     @relation("RemarkMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User     @relation("RemarkStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+}
+
+// ---------- Settings ----------
+
+/// Singleton row (id = 1).
+model AppSettings {
+  id                   Int     @id @default(1)
+  appName              String  @default("AptitudeEdge")
+  subtitle             String  @default("TKMIT Placement Readiness Academy")
+  tagline              String  @default("Learn Smart. Practise Deep. Get Placement Ready.")
+  institutionName      String  @default("TKM Institute of Technology")
+  institutionAddress   String  @default("Kollam, Kerala, India")
+  contactEmail         String  @default("")
+  logoUrl              String? // data URL or hosted image; null = built-in logo
+  primaryColor         String  @default("#1e3a8a")
+  secondaryColor       String  @default("#0ea5e9")
+  footerText           String  @default("© TKM Institute of Technology, Kollam")
+  loginWelcome         String  @default("Welcome back! Sign in to continue your placement preparation.")
+  signatoryName        String  @default("Head of Industry Connect")
+  signatoryTitle       String  @default("Industry Connect & Placement Cell")
+  signatureImageUrl    String?
+  /// Minimum level a student must pass to qualify a chapter: INTERMEDIATE or HARD (never EASY).
+  qualifyingLevel      Level   @default(INTERMEDIATE)
+  /// Student must open every study section before "Mark complete" is allowed.
+  requireAllSections   Boolean @default(true)
+}

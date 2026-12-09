@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page is per-user and reads the session cookie, so pages render dynamically.
+  serverExternalPackages: ["@prisma/adapter-pg", "pg"],
+  experimental: {
+    serverActions: { bodySizeLimit: "5mb" }, // logo uploads and CSV imports
+  },
   turbopack: {
     rules: {
       "*.css": {
