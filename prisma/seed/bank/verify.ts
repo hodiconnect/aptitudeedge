@@ -4,11 +4,21 @@ import { TOPICS, SOLVERS } from "./index";
 export const POOL: Record<Level, number> = { EASY: 30, INTERMEDIATE: 40, HARD: 40 };
 export type Rejection = { slug: string; level: Level; kind: string; text: string; reason: string };
 
+/** Canonical value of an option, so that "8 : 2" and "4 : 1", or "2/4" and "1/2", count as the same answer. */
+export function canonical(o: string): string {
+  const t = o.trim(); let m;
+  if ((m = t.match(/^(-?[\d,]+(?:\.\d+)?) : ([\d,]+(?:\.\d+)?)$/))) return `ratio:${+(Number(m[1].replace(/,/g, "")) / Number(m[2].replace(/,/g, ""))).toFixed(9)}`;
+  if ((m = t.match(/^(?:(\d+) )?(\d+)\/(\d+)(.*)$/))) return `num:${+((m[1] ? Number(m[1]) : 0) + Number(m[2]) / Number(m[3])).toFixed(9)}|${m[4].trim()}`;
+  if ((m = t.match(/^(₹?)(-?[\d,]+(?:\.\d+)?)(.*)$/))) return `num:${+Number(m[2].replace(/,/g, "")).toFixed(9)}|${m[1]}${m[3].trim()}`;
+  return `text:${t}`;
+}
+
 /** Second, independent check of one question. Returns a reason when it fails, else null. */
 export function check(q: GenQ): string | null {
   const solver = SOLVERS[q.kind];
   if (!solver) return `no independent solver for kind "${q.kind}"`;
   if (q.options.length !== 4 || new Set(q.options).size !== 4) return "needs exactly four different options";
+  if (new Set(q.options.map(canonical)).size !== 4) return "two options have the same value written differently";
   if (q.correctIndex < 0 || q.correctIndex >= q.options.length) return "correct index out of range";
   let expected: string;
   try { expected = solver(q.text); } catch (e) { return `solver error: ${(e as Error).message}`; }

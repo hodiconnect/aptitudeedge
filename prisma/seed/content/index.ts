@@ -53,6 +53,14 @@ import v10 from "./para-jumbles";
 import v11 from "./sentence-completion";
 import v12 from "./cloze-tests";
 import v13 from "./verbal-analogies";
+import a0 from "./tables";
+import a1 from "./bar-graphs";
+import a2 from "./pie-charts";
+import a3 from "./line-graphs";
+import a4 from "./caselet-analysis";
+import a5 from "./data-comparison";
+import a6 from "./logical-data-analysis";
+import a7 from "./multi-source-data-interpretation";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -109,4 +117,12 @@ export const CONTENT: Record<string, ChapterContent> = {
   "sentence-completion": v11,
   "cloze-tests": v12,
   "verbal-analogies": v13,
+  "tables": a0,
+  "bar-graphs": a1,
+  "pie-charts": a2,
+  "line-graphs": a3,
+  "caselet-analysis": a4,
+  "data-comparison": a5,
+  "logical-data-analysis": a6,
+  "multi-source-data-interpretation": a7,
 };
