@@ -1,3 +1,5 @@
+import { VERBAL } from "./verbal";
+
 export type ReviewQ = {
   level: "EASY" | "INTERMEDIATE" | "HARD";
   text: string;
@@ -10,4 +12,5 @@ export type ReviewQ = {
   shuffle?: boolean;
 };
 
-export const REVIEW_QUESTIONS: Record<string, ReviewQ[]> = {};
+/** Questions that need human verification: seeded as PENDING_REVIEW. */
+export const REVIEW_QUESTIONS: Record<string, ReviewQ[]> = { ...VERBAL };

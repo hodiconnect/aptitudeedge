@@ -39,6 +39,20 @@ import statementConclusions from "./statement-and-conclusions";
 import dataSufficiency from "./data-sufficiency";
 import logicalSequences from "./logical-sequences";
 import nonVerbal from "./non-verbal-reasoning";
+import v0 from "./grammar-fundamentals";
+import v1 from "./subject-verb-agreement";
+import v2 from "./tenses";
+import v3 from "./articles-and-prepositions";
+import v4 from "./sentence-correction";
+import v5 from "./error-identification";
+import v6 from "./vocabulary";
+import v7 from "./synonyms-and-antonyms";
+import v8 from "./idioms-and-phrases";
+import v9 from "./reading-comprehension";
+import v10 from "./para-jumbles";
+import v11 from "./sentence-completion";
+import v12 from "./cloze-tests";
+import v13 from "./verbal-analogies";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -81,4 +95,18 @@ export const CONTENT: Record<string, ChapterContent> = {
   "data-sufficiency": dataSufficiency,
   "logical-sequences": logicalSequences,
   "non-verbal-reasoning": nonVerbal,
+  "grammar-fundamentals": v0,
+  "subject-verb-agreement": v1,
+  "tenses": v2,
+  "articles-and-prepositions": v3,
+  "sentence-correction": v4,
+  "error-identification": v5,
+  "vocabulary": v6,
+  "synonyms-and-antonyms": v7,
+  "idioms-and-phrases": v8,
+  "reading-comprehension": v9,
+  "para-jumbles": v10,
+  "sentence-completion": v11,
+  "cloze-tests": v12,
+  "verbal-analogies": v13,
 };
