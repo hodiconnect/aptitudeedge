@@ -21,6 +21,12 @@ import simplification from "./simplification-and-approximation";
 import mensuration from "./mensuration";
 import geometry from "./geometry";
 import di from "./data-interpretation";
+import numberSeries from "./number-series";
+import alphabetSeries from "./alphabet-series";
+import coding from "./coding-and-decoding";
+import clocks from "./clocks";
+import calendars from "./calendars";
+import directions from "./direction-sense";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -45,4 +51,10 @@ export const CONTENT: Record<string, ChapterContent> = {
   mensuration,
   geometry,
   "data-interpretation": di,
+  "number-series": numberSeries,
+  "alphabet-series": alphabetSeries,
+  "coding-and-decoding": coding,
+  clocks,
+  calendars,
+  "direction-sense": directions,
 };

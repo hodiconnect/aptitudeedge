@@ -13,10 +13,12 @@ import { numberSystems, hcfLcm, pnc, probability } from "./q-num-hcf-pnc-prob";
 import { numHcfPncProbSolvers } from "./solvers/num-hcf-pnc-prob";
 import { simplification, mensuration, geometry, di } from "./q-simp-men-geo-di";
 import { simpMenGeoDiSolvers } from "./solvers/simp-men-geo-di";
+import { numberSeries, alphabetSeries, coding, clocks, calendars, directions } from "./q-lr1";
+import { lr1Solvers } from "./solvers/lr1";
 import { tsdSolvers } from "./solvers/tsd";
 import { percentSolvers } from "./solvers/percent";
 import { plSolvers } from "./solvers/pl";
 import { siSolvers } from "./solvers/si";
 
-export const TOPICS: Topic[] = [tsd, percentages, profitLoss, simpleInterest, compoundInterest, ratio, partnership, averages, ages, timeWork, pipes, trains, boats, mixtures, numberSystems, hcfLcm, pnc, probability, simplification, mensuration, geometry, di];
-export const SOLVERS: Record<string, (text: string) => string> = { ...tsdSolvers, ...percentSolvers, ...plSolvers, ...siSolvers, ...ciRatioPartSolvers, ...avgAgeWorkSolvers, ...ptbmSolvers, ...numHcfPncProbSolvers, ...simpMenGeoDiSolvers };
+export const TOPICS: Topic[] = [tsd, percentages, profitLoss, simpleInterest, compoundInterest, ratio, partnership, averages, ages, timeWork, pipes, trains, boats, mixtures, numberSystems, hcfLcm, pnc, probability, simplification, mensuration, geometry, di, numberSeries, alphabetSeries, coding, clocks, calendars, directions];
+export const SOLVERS: Record<string, (text: string) => string> = { ...tsdSolvers, ...percentSolvers, ...plSolvers, ...siSolvers, ...ciRatioPartSolvers, ...avgAgeWorkSolvers, ...ptbmSolvers, ...numHcfPncProbSolvers, ...simpMenGeoDiSolvers, ...lr1Solvers };
