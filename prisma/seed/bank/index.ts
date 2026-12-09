@@ -17,10 +17,12 @@ import { numberSeries, alphabetSeries, coding, clocks, calendars, directions } f
 import { lr1Solvers } from "./solvers/lr1";
 import { blood, ranking, venn, syllogisms, analogies, classification } from "./q-lr2";
 import { lr2Solvers } from "./solvers/lr2";
+import { seating, puzzles, dataSufficiency, logicalSequences, nonVerbal } from "./q-lr3";
+import { lr3Solvers } from "./solvers/lr3";
 import { tsdSolvers } from "./solvers/tsd";
 import { percentSolvers } from "./solvers/percent";
 import { plSolvers } from "./solvers/pl";
 import { siSolvers } from "./solvers/si";
 
-export const TOPICS: Topic[] = [tsd, percentages, profitLoss, simpleInterest, compoundInterest, ratio, partnership, averages, ages, timeWork, pipes, trains, boats, mixtures, numberSystems, hcfLcm, pnc, probability, simplification, mensuration, geometry, di, numberSeries, alphabetSeries, coding, clocks, calendars, directions, blood, ranking, venn, syllogisms, analogies, classification];
-export const SOLVERS: Record<string, (text: string) => string> = { ...tsdSolvers, ...percentSolvers, ...plSolvers, ...siSolvers, ...ciRatioPartSolvers, ...avgAgeWorkSolvers, ...ptbmSolvers, ...numHcfPncProbSolvers, ...simpMenGeoDiSolvers, ...lr1Solvers, ...lr2Solvers };
+export const TOPICS: Topic[] = [tsd, percentages, profitLoss, simpleInterest, compoundInterest, ratio, partnership, averages, ages, timeWork, pipes, trains, boats, mixtures, numberSystems, hcfLcm, pnc, probability, simplification, mensuration, geometry, di, numberSeries, alphabetSeries, coding, clocks, calendars, directions, blood, ranking, venn, syllogisms, analogies, classification, seating, puzzles, dataSufficiency, logicalSequences, nonVerbal];
+export const SOLVERS: Record<string, (text: string) => string> = { ...tsdSolvers, ...percentSolvers, ...plSolvers, ...siSolvers, ...ciRatioPartSolvers, ...avgAgeWorkSolvers, ...ptbmSolvers, ...numHcfPncProbSolvers, ...simpMenGeoDiSolvers, ...lr1Solvers, ...lr2Solvers, ...lr3Solvers };

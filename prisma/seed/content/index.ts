@@ -33,6 +33,12 @@ import venn from "./venn-diagrams";
 import syllogisms from "./syllogisms";
 import analogies from "./analogies";
 import classification from "./classification";
+import seating from "./seating-arrangements";
+import puzzles from "./puzzles";
+import statementConclusions from "./statement-and-conclusions";
+import dataSufficiency from "./data-sufficiency";
+import logicalSequences from "./logical-sequences";
+import nonVerbal from "./non-verbal-reasoning";
 
 export const CONTENT: Record<string, ChapterContent> = {
   "time-speed-and-distance": tsd,
@@ -69,4 +75,10 @@ export const CONTENT: Record<string, ChapterContent> = {
   syllogisms,
   analogies,
   classification,
+  "seating-arrangements": seating,
+  puzzles,
+  "statement-and-conclusions": statementConclusions,
+  "data-sufficiency": dataSufficiency,
+  "logical-sequences": logicalSequences,
+  "non-verbal-reasoning": nonVerbal,
 };
