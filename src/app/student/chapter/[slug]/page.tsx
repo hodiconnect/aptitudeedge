@@ -107,6 +107,13 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
               </div>
             </div>
           )}
+          {levels.some((l) => l.pool > 0) && (
+            <div className="card">
+              <h2 className="h2">Answers &amp; Solutions</h2>
+              <p className="mt-1 text-xs text-slate-500">See every question in this chapter with its correct answer, worked solution and shortcut.</p>
+              <Link href={`/student/solutions/${ch.slug}`} className="btn-secondary mt-3 inline-block">View answers &amp; solutions</Link>
+            </div>
+          )}
           <div className="card">
             <h2 className="h2">Chapter completion</h2>
             {progress?.completedAt ? (

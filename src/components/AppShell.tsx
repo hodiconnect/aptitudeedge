@@ -10,6 +10,7 @@ const NAV: Record<string, Item[]> = {
   STUDENT: [
     { href: "/student", label: "Dashboard", exact: true },
     { href: "/student/learn", label: "My Training" },
+    { href: "/student/solutions", label: "Answers & Solutions" },
     { href: "/student/history", label: "Assessment History" },
     { href: "/student/certificates", label: "Certificates" },
     { href: "/student/announcements", label: "Announcements" },

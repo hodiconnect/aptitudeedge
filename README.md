@@ -32,6 +32,12 @@ Next.js 16 (App Router, server actions) · Prisma 7 · PostgreSQL · Tailwind CS
 - Reports: 11 report types with date, batch, department, semester and company filters; Excel and PDF download.
   Mentors can export only their own batches.
 
+## Answers & Solutions (students)
+- A separate "Answers & Solutions" menu item lists every chapter with published questions. Each chapter page shows all
+  approved questions by level (20 per page) with "Show answer & solution" per question and "Show all answers",
+  revealing the correct option, the worked solution and the shortcut. Also linked from each chapter page.
+- Answers for a chapter are hidden while the student has an assessment in progress for that chapter.
+
 ## Still to do
 Company-specific question bank content (spec section 7 onward), study content and questions for the remaining chapters.
 
